@@ -1,6 +1,6 @@
 # Books to Scrape scraper
 
-A small Python script that collects book titles and prices from [Books to Scrape](https://books.toscrape.com/), a practice site for web scraping, and saves them to a JSON file.
+A small Python script that collects the title and price of every book on [Books to Scrape](https://books.toscrape.com/), a practice site for web scraping, and saves them to a JSON file.
 
 ## Requirements
 
@@ -20,7 +20,13 @@ pip install requests beautifulsoup4
 python scraper.py
 ```
 
-The script prints nothing when it succeeds. It creates `books.json` in the folder you run it from, and replaces the file if it already exists.
+The script goes through the catalogue one page at a time (1,000 books on 50 pages) and prints how many books it saved:
+
+```
+Saved 1000 books
+```
+
+It creates `books.json` in the folder you run it from, and replaces the file if it already exists.
 
 ## Output
 
@@ -48,11 +54,14 @@ The script prints nothing when it succeeds. It creates `books.json` in the folde
 
 | Function | What it does |
 |---|---|
-| `fetch_page(url)` | Downloads the page and returns its HTML |
+| `fetch_page(url)` | Downloads a page and returns its HTML |
 | `parse_books(data)` | Reads the title and price of each book in the HTML and returns a list |
-| `save_json(book)` | Writes the list to `books.json` |
+| `next_page(data, url)` | Returns the address of the next page, or `None` on the last page |
+| `save_json(books)` | Writes the list to `books.json` |
 
-You can also use the functions from another script. Importing the file does not start a scrape:
+The script repeats the first three steps until `next_page` returns `None`, then saves all the books at once.
+
+You can also use the functions from another script. Importing the file does not start a scrape. This example finds the cheapest book on the first page:
 
 ```python
 from scraper import fetch_page, parse_books
@@ -66,11 +75,11 @@ print(cheapest["name"], cheapest["price"])
 
 The script stops with an error, and leaves any existing `books.json` unchanged, if:
 
-- the site can't be reached or doesn't respond within 10 seconds
+- a page can't be reached or doesn't respond within 10 seconds
 - the site returns an error page, such as 404 or 500
 - a price isn't in the expected `£51.77` format
 
 ## Limitations
 
-- It reads only the first page of the catalogue (20 books).
+- Books are saved only at the end, so if a page fails partway through, nothing from that run is saved.
 - It saves only the title and price, not the rating, stock status or category.
