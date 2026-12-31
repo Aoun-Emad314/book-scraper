@@ -1,4 +1,5 @@
 import json
+from urllib.parse import urljoin
 
 import requests
 from bs4 import BeautifulSoup
@@ -20,9 +21,29 @@ def parse_books(data):
         price = float(price_text.replace("£",""))
         current_book = {"name":title , "price":price}
         books.append(current_book)
+
     return books
-def save_json(book):
+def next_page(data, url):
+    soup = BeautifulSoup(data , "html.parser")
+    next_page =soup.find("li" , class_="next")
+    if next_page is None:
+        return None
+    else:
+        new_url_c = next_page.find("a")["href"]
+        new_url =urljoin(url,new_url_c)
+        return new_url
+
+def save_json(books):
     with open("books.json" , "w", encoding="UTF-8") as f:
-        json.dump(book , f , ensure_ascii=False , indent=2)
+        json.dump( books, f , ensure_ascii=False , indent=2)
+
 if __name__ == "__main__":
-    save_json(parse_books(fetch_page(url)))
+    all_books=[]
+    current_url=url
+    while current_url:
+        html = fetch_page(current_url)
+        all_books.extend(parse_books(html))
+        current_url = next_page(html , current_url)
+
+    save_json(all_books)
+    print(f"Saved {len(all_books)} books")
