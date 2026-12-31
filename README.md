@@ -10,8 +10,26 @@ A small Python script that collects the title and price of every book on [Books 
 
 ## Installation
 
+Create a virtual environment:
+
 ```bash
-pip install requests beautifulsoup4
+python -m venv .venv
+```
+
+Activate it:
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows
+.venv\Scripts\activate
+```
+
+Install the packages:
+
+```bash
+pip install -r requirements.txt
 ```
 
 ## Usage
