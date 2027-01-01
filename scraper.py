@@ -1,3 +1,4 @@
+import csv
 import json
 from urllib.parse import urljoin
 
@@ -36,14 +37,22 @@ def next_page(data, url):
 def save_json(books):
     with open("books.json" , "w", encoding="UTF-8") as f:
         json.dump( books, f , ensure_ascii=False , indent=2)
+def save_csv(books):
+    headers = ["name" , "price"]
+    with open("books.csv" , "w" ,newline="", encoding="UTF-8-sig") as f:
+        writer=csv.DictWriter(f , fieldnames=headers)
+        writer.writeheader()
+        writer.writerows(books)
 
 if __name__ == "__main__":
     all_books=[]
     current_url=url
     while current_url:
         html = fetch_page(current_url)
+
         all_books.extend(parse_books(html))
         current_url = next_page(html , current_url)
 
     save_json(all_books)
+    save_csv(all_books)
     print(f"Saved {len(all_books)} books")
