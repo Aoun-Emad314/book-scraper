@@ -22,8 +22,26 @@ def parse_books(data):
         price = float(price_text.replace("£",""))
         current_book = {"name":title , "price":price}
         books.append(current_book)
-
     return books
+def get_book_links(data , url):
+    soup= BeautifulSoup(data , "html.parser")
+    page_links=[]
+    for line in soup.find_all("h3"):
+        book_page=line.find("a")["href"]
+        page_links.append(urljoin(url,book_page))
+    return page_links
+def book_upc(page_links):
+    upcs=[]
+    for link in page_links:
+        soup=BeautifulSoup(fetch_page(link),"html.parser")
+        upc_el=soup.find("tr")
+        upc=upc_el.find("td").text
+        upcs.append(upc)
+    return upcs
+def upc_binder(all_books , upcs):
+    for book,upc in zip(all_books,upcs):
+            book["UPC"]=upc
+    return all_books
 def next_page(data, url):
     soup = BeautifulSoup(data , "html.parser")
     next_page =soup.find("li" , class_="next")
@@ -38,7 +56,7 @@ def save_json(books):
     with open("books.json" , "w", encoding="UTF-8") as f:
         json.dump( books, f , ensure_ascii=False , indent=2)
 def save_csv(books):
-    headers = ["name" , "price"]
+    headers = ["name" , "price" ,"UPC"]
     with open("books.csv" , "w" ,newline="", encoding="UTF-8-sig") as f:
         writer=csv.DictWriter(f , fieldnames=headers)
         writer.writeheader()
@@ -48,9 +66,10 @@ if __name__ == "__main__":
     all_books=[]
     current_url=url
     while current_url:
+        print(current_url)
         html = fetch_page(current_url)
 
-        all_books.extend(parse_books(html))
+        all_books.extend(upc_binder(parse_books(html),book_upc(get_book_links(html ,current_url))))
         current_url = next_page(html , current_url)
 
     save_json(all_books)
